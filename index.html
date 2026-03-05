@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Neural Network Playground — RMUTT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container"></div>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-left">
+      <div class="nav-logo">
+        <div class="logo-mark"><span>N</span><span>N</span></div>
+        <div class="nav-title">
+          <span class="nav-title-main" data-i18n="nav_title">Neural Network Playground</span>
+          <span class="nav-title-sub" data-i18n="nav_sub">RMUTT — Computer Science Dept.</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <div class="lang-switch">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="th">ไทย</button>
+      </div>
+      <div class="status-badge" id="globalStatus">
+        <div class="status-dot"></div>
+        <span data-i18n="status_ready">Ready</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- STEP RIBBON -->
+  <div class="step-ribbon">
+    <div class="step-ribbon-inner">
+      <div class="ribbon-step active" data-target="step-dataset">
+        <div class="ribbon-dot">1</div>
+        <span data-i18n="ribbon_1">Dataset</span>
+      </div>
+      <div class="ribbon-line"></div>
+      <div class="ribbon-step" data-target="previewPanel">
+        <div class="ribbon-dot">2</div>
+        <span data-i18n="ribbon_2">Preview</span>
+      </div>
+      <div class="ribbon-line"></div>
+      <div class="ribbon-step" data-target="step-model">
+        <div class="ribbon-dot">3</div>
+        <span data-i18n="ribbon_3">Model</span>
+      </div>
+      <div class="ribbon-line"></div>
+      <div class="ribbon-step" data-target="step-train">
+        <div class="ribbon-dot">4</div>
+        <span data-i18n="ribbon_4">Training</span>
+      </div>
+      <div class="ribbon-line"></div>
+      <div class="ribbon-step" data-target="step-predict">
+        <div class="ribbon-dot">5</div>
+        <span data-i18n="ribbon_5">Prediction</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="container">
+
+    <!-- ── STEP 1: DATASET ── -->
+    <section class="card step-card" id="step-dataset">
+      <div class="card-header">
+        <div class="step-num">01</div>
+        <div class="card-header-text">
+          <h2 data-i18n="dataset">Dataset</h2>
+          <p class="card-sub" data-i18n="dataset_sub">Upload a CSV file — last column treated as label</p>
+        </div>
+      </div>
+
+      <div class="step-body">
+        <!-- Upload zone: <input> inside handles all clicks natively -->
+        <div class="upload-zone" id="uploadZone">
+          <div class="upload-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div class="upload-text">
+            <span class="upload-label" data-i18n="upload_hint">Drop CSV here or click to browse</span>
+            <span class="upload-hint"  data-i18n="upload_sub">Numeric values — last column = y (label)</span>
+          </div>
+          <input id="fileInput" type="file" accept=".csv" />
+        </div>
+
+        <div class="step-row">
+          <div class="dataset-meta" id="datasetMeta" style="display:none">
+            <div class="meta-item">
+              <span class="meta-label" data-i18n="file_label">File</span>
+              <span class="meta-val mono" id="fileInfo">—</span>
+            </div>
+            <div class="meta-row">
+              <div class="metric-mini">
+                <span class="metric-mini-val"   id="metaRows">—</span>
+                <span class="metric-mini-label" data-i18n="rows_label">Rows</span>
+              </div>
+              <div class="metric-mini">
+                <span class="metric-mini-val"   id="metaNIn">—</span>
+                <span class="metric-mini-label" data-i18n="features_label">Features</span>
+              </div>
+              <div class="metric-mini">
+                <span class="metric-mini-val"   id="metaTask">—</span>
+                <span class="metric-mini-label" data-i18n="task_label">Task</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field task-field">
+            <label class="field-label" data-i18n="task_type">Task Type</label>
+            <select id="task" class="select">
+              <option value="binary"    selected data-i18n="binary_class">Binary Classification</option>
+              <option value="regression"         data-i18n="regression">Regression</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── STEP 2: DATASET PREVIEW ── -->
+    <section class="card step-card" id="previewPanel">
+      <div class="card-header">
+        <div class="step-num">02</div>
+        <div class="card-header-text">
+          <h2 data-i18n="dataset_preview">Dataset Preview</h2>
+          <p class="card-sub" data-i18n="preview_sub">First 10 rows — highlighted column is the target label</p>
+        </div>
+      </div>
+
+      <!-- Empty state: shown before CSV loaded -->
+      <div id="previewEmpty" class="preview-empty">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>
+        </svg>
+        <span data-i18n="preview_empty">Upload a CSV file to see a data preview here</span>
+      </div>
+
+      <!-- Stats + table: shown after CSV loaded -->
+      <div id="previewContent" style="display:none">
+        <div class="preview-stats">
+          <div class="preview-stat">
+            <div class="preview-stat-label" data-i18n="total_rows">Total Rows</div>
+            <div class="preview-stat-val accent" id="prevRows">—</div>
+            <div class="preview-stat-sub" data-i18n="data_samples">data samples</div>
+          </div>
+          <div class="preview-stat">
+            <div class="preview-stat-label" data-i18n="features_x">Features (X)</div>
+            <div class="preview-stat-val" id="prevFeatures">—</div>
+            <div class="preview-stat-sub" data-i18n="input_cols">input columns</div>
+          </div>
+          <div class="preview-stat">
+            <div class="preview-stat-label" data-i18n="target_y">Target (y)</div>
+            <div class="preview-stat-val" id="prevTarget">—</div>
+            <div class="preview-stat-sub" data-i18n="last_col">last column</div>
+          </div>
+        </div>
+
+        <div class="norm-badge">
+          <div class="norm-dot"></div>
+          <span data-i18n="norm_applied">Min-Max normalization applied to all feature columns</span>
+        </div>
+
+        <div id="datasetPreview"></div>
+      </div>
+    </section>
+
+    <!-- ── STEP 3: MODEL CONFIGURATION ── -->
+    <section class="card step-card" id="step-model">
+      <div class="card-header">
+        <div class="step-num">03</div>
+        <div class="card-header-text">
+          <h2 data-i18n="model_config">Model Configuration</h2>
+          <p class="card-sub" data-i18n="model_sub">Single hidden layer feedforward network</p>
+        </div>
+      </div>
+
+      <div class="step-body">
+        <!-- 2-column param grid matching original design -->
+        <div class="param-grid">
+          <div class="field">
+            <label class="field-label" data-i18n="hidden_units">Hidden Units</label>
+            <input id="hidden" type="number" min="1" value="8" class="input" />
+          </div>
+          <div class="field">
+            <label class="field-label" data-i18n="activation">Activation</label>
+            <select id="activation" class="select">
+              <option value="relu">ReLU</option>
+              <option value="tanh" selected>Tanh</option>
+              <option value="sigmoid">Sigmoid</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" data-i18n="epochs">Epochs</label>
+            <input id="epochs" type="number" min="1" value="200" class="input" />
+          </div>
+          <div class="field">
+            <label class="field-label" data-i18n="learning_rate">Learning Rate</label>
+            <input id="lr" type="number" step="0.0001" value="0.01" class="input" />
+          </div>
+        </div>
+
+        <!-- Architecture visualization -->
+        <div class="arch-viz" id="archViz">
+          <div class="arch-label" data-i18n="architecture">Architecture</div>
+          <div class="arch-diagram">
+            <div class="arch-layer">
+              <div class="arch-layer-label" data-i18n="arch_input">Input</div>
+              <div class="arch-nodes" id="archInput"></div>
+            </div>
+            <div class="arch-arrow">
+              <svg width="32" height="24" viewBox="0 0 32 24"><path d="M2 12h24M18 4l8 8-8 8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+            </div>
+            <div class="arch-layer">
+              <div class="arch-layer-label" data-i18n="arch_hidden">Hidden</div>
+              <div class="arch-nodes" id="archHidden"></div>
+            </div>
+            <div class="arch-arrow">
+              <svg width="32" height="24" viewBox="0 0 32 24"><path d="M2 12h24M18 4l8 8-8 8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+            </div>
+            <div class="arch-layer">
+              <div class="arch-layer-label" data-i18n="arch_output">Output</div>
+              <div class="arch-nodes">
+                <div class="arch-node output"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button id="btnBuild" class="btn btn-primary btn-lg full-width" data-i18n="build_model">Build Model</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── STEP 4: TRAINING ── -->
+    <section class="card step-card" id="step-train">
+      <div class="card-header">
+        <div class="step-num">04</div>
+        <div class="card-header-text">
+          <h2 data-i18n="training">Training</h2>
+          <p class="card-sub" data-i18n="training_sub">Live training progress and metrics</p>
+        </div>
+        <div class="card-header-actions">
+          <button id="btnTrain"    class="btn btn-primary btn-lg" data-i18n="run_training">Run Training</button>
+          <button id="btnResetLog" class="btn btn-ghost btn-lg"   data-i18n="clear_log">Clear Log</button>
+        </div>
+      </div>
+
+      <div class="step-body">
+        <div class="metrics-row">
+          <div class="metric-card"><div class="metric-val" id="mEpoch">—</div><div class="metric-label" data-i18n="epoch_label">Epoch</div></div>
+          <div class="metric-card"><div class="metric-val" id="mLoss">—</div><div class="metric-label" data-i18n="loss_label">Loss</div></div>
+          <div class="metric-card"><div class="metric-val" id="mAcc">—</div><div class="metric-label" data-i18n="accuracy_label">Accuracy</div></div>
+          <div class="metric-card"><div class="metric-val metric-status-val" id="mStatus" data-i18n="status_idle">Idle</div><div class="metric-label" data-i18n="status_label">Status</div></div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span class="progress-label" data-i18n="training_progress">Training Progress</span>
+            <span class="progress-pct" id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-bar" id="progressBar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="log-wrap">
+          <div class="log-header">
+            <span class="log-label" data-i18n="console_output">Console Output</span>
+            <div class="log-live"><div class="live-dot"></div><span data-i18n="live_label">Live</span></div>
+          </div>
+          <div id="log" class="log"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── STEP 5: PREDICTION ── -->
+    <section class="card step-card" id="step-predict">
+      <div class="card-header">
+        <div class="step-num">05</div>
+        <div class="card-header-text">
+          <h2 data-i18n="prediction">Prediction</h2>
+          <p class="card-sub" data-i18n="prediction_sub">Run inference on new data points</p>
+        </div>
+      </div>
+
+      <div class="step-body">
+        <div class="predict-layout">
+          <div class="predict-input-col">
+            <div class="field">
+              <label class="field-label" data-i18n="input_features">Input Features</label>
+              <input id="predictInput" class="input" data-i18n-placeholder="predict_placeholder" placeholder="e.g. 22,9000,1,1 (comma-separated)" />
+              <span class="field-hint">
+                <span data-i18n="enter_n_values">Enter</span>&nbsp;<span id="nInLabel">n</span>&nbsp;<span data-i18n="feature_vals">feature values matching dataset columns</span>
+              </span>
+            </div>
+            <button id="btnPredict" class="btn btn-primary btn-lg" data-i18n="run_inference">Run Inference</button>
+          </div>
+          <div class="predict-result-col">
+            <div class="result-card" id="resultCard">
+              <div class="result-empty" id="resultEmpty">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                <span data-i18n="awaiting_inference">Awaiting inference</span>
+              </div>
+              <div class="result-output" id="resultOutput" style="display:none">
+                <div class="result-label"      data-i18n="prediction_label">Prediction</div>
+                <div class="result-value"      id="resultValue">—</div>
+                <div class="result-confidence" id="resultConfidence"></div>
+                <div class="result-badge"      id="resultBadge"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden: app.js writes prediction result here -->
+      <div id="result" style="display:none"></div>
+    </section>
+
+    <!-- ── STEP 6: ADVANCED (collapsible) ── -->
+    <section class="card step-card card-collapse">
+      <button class="collapse-trigger" id="advancedToggle">
+        <div class="collapse-left">
+          <div class="step-num dim">ADV</div>
+          <div>
+            <h2 data-i18n="advanced_tools">Advanced Tools</h2>
+            <p class="card-sub" data-i18n="advanced_sub">Theory reference and weight editor</p>
+          </div>
+        </div>
+        <div class="collapse-arrow" id="advancedArrow">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </button>
+      <div class="collapse-body" id="advancedBody" style="display:none">
+
+        <!-- Theory -->
+        <div class="adv-section card-collapse">
+          <button class="collapse-trigger sub-trigger" id="theoryToggle">
+            <div class="collapse-left">
+              <div class="step-num dim">THEORY</div>
+              <div>
+                <h2 data-i18n="theory_reference">Theory Reference</h2>
+                <p class="card-sub" data-i18n="theory_sub">Algorithm overview for your report</p>
+              </div>
+            </div>
+            <div class="collapse-arrow" id="theoryArrow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </button>
+          <div class="collapse-body inner-collapse-body" id="theoryBody" style="display:none">
+            <ol class="theory-list">
+              <li><strong data-i18n="theory_1_title">Load Dataset</strong> — <span data-i18n="theory_1_desc">Parse CSV, split into X (features) and y (label)</span></li>
+              <li><strong data-i18n="theory_2_title">Normalize</strong> — <span data-i18n="theory_2_desc">Apply Min-Max Scaling to all X features</span></li>
+              <li><strong data-i18n="theory_3_title">Initialize</strong> — <span data-i18n="theory_3_desc">Random or manual weight initialization</span></li>
+              <li><strong data-i18n="theory_4_title">Forward Pass</strong> — <span data-i18n="theory_4_desc">z<sub>1</sub>=W<sub>1</sub>·x+b<sub>1</sub> → a<sub>1</sub>=act(z<sub>1</sub>) → z<sub>2</sub>=W<sub>2</sub>·a<sub>1</sub>+b<sub>2</sub> → ŷ</span></li>
+              <li><strong data-i18n="theory_5_title">Loss</strong> — <span data-i18n="theory_5_desc">BCE (binary) or MSE (regression)</span></li>
+              <li><strong data-i18n="theory_6_title">Backpropagation</strong> — <span data-i18n="theory_6_desc">Compute gradients via chain rule</span></li>
+              <li><strong data-i18n="theory_7_title">Update</strong> — <span data-i18n="theory_7_desc">Adam optimizer adjusts weights</span></li>
+              <li><strong data-i18n="theory_8_title">Repeat</strong> — <span data-i18n="theory_8_desc">Iterate over all epochs</span></li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Weight Editor -->
+        <div class="adv-section card-collapse">
+          <button class="collapse-trigger sub-trigger" id="weightToggle">
+            <div class="collapse-left">
+              <div class="step-num dim">ADV</div>
+              <div>
+                <h2 data-i18n="weight_editor">Weight Editor</h2>
+                <p class="card-sub" data-i18n="weight_sub">Manually inspect and override model weights</p>
+              </div>
+            </div>
+            <div class="collapse-arrow" id="weightArrow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </button>
+          <div class="collapse-body inner-collapse-body" id="weightBody" style="display:none">
+            <p class="muted-text sm" data-i18n="weight_desc">Pull current weights, edit values, then push back into the model.</p>
+
+            <!-- Hidden single textarea kept for app.js compatibility -->
+            <textarea id="weightsText" style="display:none" spellcheck="false"></textarea>
+
+            <!-- Split weight panels — redesigned for visual balance -->
+            <div class="weight-panels">
+
+              <!-- Row 1: W1 full width -->
+              <div class="weight-row-w1">
+                <div class="weight-panel">
+                  <div class="weight-panel-header">
+                    <span class="weight-panel-label"><code>W1</code></span>
+                    <span class="weight-panel-desc" data-i18n="w_W1_desc">Hidden layer weights — <em>hidden</em> rows × <em>n_in</em> cols</span>
+                  </div>
+                  <textarea id="wW1" class="weight-ta" spellcheck="false" data-i18n-placeholder="weight_pull_hint" placeholder="Pull weights to populate…"></textarea>
+                </div>
+              </div>
+
+              <!-- Row 2: b1 · W2 · b2 equal thirds -->
+              <div class="weight-row-bottom">
+                <div class="weight-panel">
+                  <div class="weight-panel-header">
+                    <span class="weight-panel-label"><code>b1</code></span>
+                    <span class="weight-panel-desc" data-i18n="w_b1_desc">Hidden biases — <em>hidden</em> values</span>
+                  </div>
+                  <textarea id="wb1" class="weight-ta" spellcheck="false" data-i18n-placeholder="weight_pull_hint" placeholder="Pull weights to populate…"></textarea>
+                </div>
+
+                <div class="weight-panel">
+                  <div class="weight-panel-header">
+                    <span class="weight-panel-label"><code>W2</code></span>
+                    <span class="weight-panel-desc" data-i18n="w_W2_desc">Output layer weights — <em>hidden</em> values</span>
+                  </div>
+                  <textarea id="wW2" class="weight-ta" spellcheck="false" data-i18n-placeholder="weight_pull_hint" placeholder="Pull weights to populate…"></textarea>
+                </div>
+
+                <div class="weight-panel weight-panel-b2">
+                  <div class="weight-panel-header">
+                    <span class="weight-panel-label"><code>b2</code></span>
+                    <span class="weight-panel-desc" data-i18n="w_b2_desc">Output bias — scalar</span>
+                  </div>
+                  <textarea id="wb2" class="weight-ta" spellcheck="false" placeholder="0.000000"></textarea>
+                </div>
+              </div>
+
+            </div><!-- /.weight-panels -->
+
+            <div class="btn-group-sm" style="margin-top:16px">
+              <button id="btnDumpWeights"  class="btn btn-ghost" data-i18n="pull_weights">Pull Weights</button>
+              <button id="btnApplyWeights" class="btn btn-primary" data-i18n="push_weights">Push Weights</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div><!-- /.container -->
+
+  <footer class="footer">
+    <span data-i18n="footer_name">Neural Network Playground</span>
+    <span class="footer-sep">|</span>
+    <span data-i18n="footer_dept">RMUTT Computer Science Department</span>
+    <span class="footer-sep">|</span>
+    <span data-i18n="footer_powered">Powered by TensorFlow.js</span>
+  </footer>
+
+  <!-- TF.js + ML logic — load first, UI scripts follow -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="app.js"></script>
+
+  <script>
+  /* ═══════════════════════════════════════════════════════════
+     ALL UI LOGIC — single <script> block, no external files
+  ═══════════════════════════════════════════════════════════ */
+
+  /* ── 1. i18n ──────────────────────────────────────────── */
+  const TRANSLATIONS = {
+    en: {
+      ribbon_1:'Dataset', ribbon_2:'Preview', ribbon_3:'Model', ribbon_4:'Training', ribbon_5:'Prediction',
+      dataset:'Dataset', dataset_sub:'Upload a CSV file — last column treated as label',
+      upload_hint:'Drop CSV here or click to browse', upload_sub:'Numeric values — last column = y (label)',
+      file_label:'File', rows_label:'Rows', features_label:'Features', task_label:'Task',
+      task_type:'Task Type', binary_class:'Binary Classification', regression:'Regression',
+      dataset_preview:'Dataset Preview', preview_sub:'First 10 rows — highlighted column is the target label',
+      preview_empty:'Upload a CSV file to see a data preview here',
+      total_rows:'Total Rows', data_samples:'data samples',
+      features_x:'Features (X)', input_cols:'input columns',
+      target_y:'Target (y)', last_col:'last column',
+      norm_applied:'Min-Max normalization applied to all feature columns',
+      model_config:'Model Configuration', model_sub:'Single hidden layer feedforward network',
+      hidden_units:'Hidden Units', activation:'Activation', epochs:'Epochs', learning_rate:'Learning Rate',
+      architecture:'Architecture', arch_input:'Input', arch_hidden:'Hidden', arch_output:'Output',
+      build_model:'Build Model',
+      training:'Training', training_sub:'Live training progress and metrics',
+      run_training:'Run Training', clear_log:'Clear Log',
+      epoch_label:'Epoch', loss_label:'Loss', accuracy_label:'Accuracy', status_label:'Status',
+      training_progress:'Training Progress', console_output:'Console Output', live_label:'Live',
+      prediction:'Prediction', prediction_sub:'Run inference on new data points',
+      input_features:'Input Features', enter_n_values:'Enter',
+      feature_vals:'feature values matching dataset columns',
+      run_inference:'Run Inference', awaiting_inference:'Awaiting inference',
+      prediction_label:'Prediction',
+      advanced_tools:'Advanced Tools', advanced_sub:'Theory reference and weight editor',
+      theory_reference:'Theory Reference', theory_sub:'Algorithm overview for your report',
+      weight_editor:'Weight Editor', weight_sub:'Manually inspect and override model weights',
+      weight_desc:'Pull current weights, edit values, then push back into the model.',
+      pull_weights:'Pull Weights', push_weights:'Push Weights',
+      w_W1_desc:'Hidden layer weights — hidden rows × n_in cols',
+      w_b1_desc:'Hidden biases — hidden values',
+      w_W2_desc:'Output layer weights — hidden values',
+      w_b2_desc:'Output bias — scalar',
+      // Nav & footer
+      nav_title:'Neural Network Playground', nav_sub:'RMUTT — Computer Science Dept.',
+      footer_name:'Neural Network Playground', footer_dept:'RMUTT Computer Science Department', footer_powered:'Powered by TensorFlow.js',
+      // Status dynamic
+      status_ready:'Ready', status_idle:'Idle', status_training:'Training', status_done:'Done', status_trained:'Trained',
+      // Predict placeholder
+      predict_placeholder:'e.g. 22,9000,1,1 (comma-separated)',
+      // Weight placeholder
+      weight_pull_hint:'Pull weights to populate…',
+      // Theory list
+      theory_1_title:'Load Dataset',    theory_1_desc:'Parse CSV, split into X (features) and y (label)',
+      theory_2_title:'Normalize',       theory_2_desc:'Apply Min-Max Scaling to all X features',
+      theory_3_title:'Initialize',      theory_3_desc:'Random or manual weight initialization',
+      theory_4_title:'Forward Pass',    theory_4_desc:'z₁=W₁·x+b₁ → a₁=act(z₁) → z₂=W₂·a₁+b₂ → ŷ',
+      theory_5_title:'Loss',            theory_5_desc:'BCE (binary) or MSE (regression)',
+      theory_6_title:'Backpropagation', theory_6_desc:'Compute gradients via chain rule',
+      theory_7_title:'Update',          theory_7_desc:'Adam optimizer adjusts weights',
+      theory_8_title:'Repeat',          theory_8_desc:'Iterate over all epochs',
+      // Result labels
+      result_prob:'Probability', result_binary_badge:'Binary Classification',
+      result_reg_conf:'Regression output', result_reg_badge:'Regression',
+      // Toast
+      t_csv_ok:'Dataset loaded',       t_csv_ok_m:'{{rows}} rows · {{feat}} features · normalized',
+      t_csv_err:'CSV Error',
+      t_model_ok:'Model built',        t_model_ok_m:'{{n}}→{{h}}→1  |  {{act}}  |  lr={{lr}}',
+      t_train_start:'Training started',t_train_start_m:'Running {{epochs}} epochs…',
+      t_train_done:'Training complete', t_train_done_m:'Final loss: {{loss}}',
+      t_predict_ok:'Inference done',   t_predict_ok_m:'ŷ = {{yhat}}',
+      t_predict_err:'Prediction error',
+      t_w_pull:'Weights loaded',       t_w_pull_m:'Weights copied to editor',
+      t_w_push:'Weights applied',      t_w_push_m:'Model updated with edited weights',
+      t_w_err:'Weight error',          t_log_clear:'Log cleared',
+    },
+    th: {
+      ribbon_1:'ชุดข้อมูล', ribbon_2:'พรีวิว', ribbon_3:'โมเดล', ribbon_4:'ฝึกโมเดล', ribbon_5:'ทำนาย',
+      dataset:'ชุดข้อมูล', dataset_sub:'อัปโหลดไฟล์ CSV — คอลัมน์สุดท้ายคือ label',
+      upload_hint:'ลากไฟล์ CSV มาวาง หรือคลิกเพื่อเลือกไฟล์', upload_sub:'ค่าตัวเลข — คอลัมน์สุดท้าย = y (label)',
+      file_label:'ไฟล์', rows_label:'แถว', features_label:'ฟีเจอร์', task_label:'งาน',
+      task_type:'ประเภทงาน', binary_class:'การจำแนกแบบ Binary', regression:'การถดถอย',
+      dataset_preview:'พรีวิวชุดข้อมูล', preview_sub:'10 แถวแรก — คอลัมน์ที่ไฮไลต์คือ label',
+      preview_empty:'อัปโหลดไฟล์ CSV เพื่อดูตัวอย่างข้อมูลที่นี่',
+      total_rows:'จำนวนแถวทั้งหมด', data_samples:'ตัวอย่างข้อมูล',
+      features_x:'ฟีเจอร์ (X)', input_cols:'คอลัมน์อินพุต',
+      target_y:'เป้าหมาย (y)', last_col:'คอลัมน์สุดท้าย',
+      norm_applied:'ปรับสเกลค่าฟีเจอร์ด้วย Min-Max Normalization แล้ว',
+      model_config:'ตั้งค่าโมเดล', model_sub:'โครงข่ายประสาทเทียมชั้นซ่อนเดียว',
+      hidden_units:'จำนวนนิวรอนชั้นซ่อน', activation:'ฟังก์ชัน Activation',
+      epochs:'จำนวน Epoch', learning_rate:'อัตราการเรียนรู้',
+      architecture:'สถาปัตยกรรม', arch_input:'อินพุต', arch_hidden:'ชั้นซ่อน', arch_output:'เอาต์พุต',
+      build_model:'สร้างโมเดล',
+      training:'การฝึกโมเดล', training_sub:'ติดตามความคืบหน้าและเมตริกแบบ Live',
+      run_training:'เริ่มฝึกโมเดล', clear_log:'ล้างล็อก',
+      epoch_label:'Epoch', loss_label:'Loss', accuracy_label:'ความแม่นยำ', status_label:'สถานะ',
+      training_progress:'ความคืบหน้า', console_output:'คอนโซล', live_label:'สด',
+      prediction:'การทำนาย', prediction_sub:'ทำนายผลจากข้อมูลใหม่',
+      input_features:'ค่าอินพุต', enter_n_values:'ป้อน',
+      feature_vals:'ค่าฟีเจอร์ตามคอลัมน์ในชุดข้อมูล',
+      run_inference:'ทำนายผล', awaiting_inference:'รอการทำนาย',
+      prediction_label:'ผลการทำนาย',
+      advanced_tools:'เครื่องมือขั้นสูง', advanced_sub:'อ้างอิงทฤษฎีและตัวแก้ไขน้ำหนัก',
+      theory_reference:'อ้างอิงทฤษฎี', theory_sub:'ภาพรวมอัลกอริทึมสำหรับรายงาน',
+      weight_editor:'ตัวแก้ไขน้ำหนัก', weight_sub:'ตรวจสอบและแก้ไขน้ำหนักโมเดลด้วยตนเอง',
+      weight_desc:'ดึงน้ำหนักปัจจุบัน แก้ไขค่า แล้วนำกลับเข้าโมเดล',
+      pull_weights:'ดึงน้ำหนัก', push_weights:'ส่งน้ำหนัก',
+      w_W1_desc:'น้ำหนักชั้นซ่อน — hidden แถว × n_in คอลัมน์',
+      w_b1_desc:'ไบอัสชั้นซ่อน — hidden ค่า',
+      w_W2_desc:'น้ำหนักชั้นเอาต์พุต — hidden ค่า',
+      w_b2_desc:'ไบอัสเอาต์พุต — สเกลาร์',
+      // Nav & footer
+      nav_title:'Neural Network Playground', nav_sub:'RMUTT — ภาควิชาวิทยาการคอมพิวเตอร์',
+      footer_name:'Neural Network Playground', footer_dept:'ภาควิชาวิทยาการคอมพิวเตอร์ RMUTT', footer_powered:'ขับเคลื่อนโดย TensorFlow.js',
+      // Status dynamic
+      status_ready:'พร้อมใช้งาน', status_idle:'รอดำเนินการ', status_training:'กำลังฝึกโมเดล', status_done:'เสร็จสิ้น', status_trained:'ฝึกแล้ว',
+      // Predict placeholder
+      predict_placeholder:'เช่น 22,9000,1,1 (คั่นด้วยเครื่องหมายจุลภาค)',
+      // Weight placeholder
+      weight_pull_hint:'กดดึงน้ำหนักเพื่อโหลดค่า…',
+      // Theory list
+      theory_1_title:'โหลดชุดข้อมูล',     theory_1_desc:'อ่านไฟล์ CSV แยก X (ฟีเจอร์) และ y (ป้ายกำกับ)',
+      theory_2_title:'ปรับสเกล',           theory_2_desc:'ใช้ Min-Max Scaling กับฟีเจอร์ทั้งหมดใน X',
+      theory_3_title:'กำหนดค่าเริ่มต้น',   theory_3_desc:'สุ่มน้ำหนักหรือกำหนดน้ำหนักเริ่มต้นด้วยตนเอง',
+      theory_4_title:'Forward Pass',        theory_4_desc:'z₁=W₁·x+b₁ → a₁=act(z₁) → z₂=W₂·a₁+b₂ → ŷ',
+      theory_5_title:'ฟังก์ชันสูญเสีย',    theory_5_desc:'BCE (จำแนก) หรือ MSE (ถดถอย)',
+      theory_6_title:'Backpropagation',     theory_6_desc:'คำนวณ Gradient ด้วย Chain Rule',
+      theory_7_title:'อัปเดตน้ำหนัก',      theory_7_desc:'Adam Optimizer ปรับน้ำหนักตาม Gradient',
+      theory_8_title:'วนซ้ำ',              theory_8_desc:'ทำซ้ำตามจำนวน Epoch ที่กำหนด',
+      // Result labels
+      result_prob:'ความน่าจะเป็น', result_binary_badge:'การจำแนกแบบ Binary',
+      result_reg_conf:'ผลลัพธ์การถดถอย', result_reg_badge:'การถดถอย',
+      // Toast
+      t_csv_ok:'โหลดชุดข้อมูลสำเร็จ', t_csv_ok_m:'{{rows}} แถว · {{feat}} ฟีเจอร์ · ปรับสเกลแล้ว',
+      t_csv_err:'ข้อผิดพลาด CSV',
+      t_model_ok:'สร้างโมเดลสำเร็จ',  t_model_ok_m:'{{n}}→{{h}}→1  |  {{act}}  |  lr={{lr}}',
+      t_train_start:'เริ่มฝึกโมเดลแล้ว', t_train_start_m:'กำลังรัน {{epochs}} รอบ…',
+      t_train_done:'ฝึกโมเดลเสร็จสิ้น', t_train_done_m:'Loss สุดท้าย: {{loss}}',
+      t_predict_ok:'ทำนายเสร็จสิ้น',  t_predict_ok_m:'ŷ = {{yhat}}',
+      t_predict_err:'เกิดข้อผิดพลาดในการทำนาย',
+      t_w_pull:'โหลดน้ำหนักแล้ว',    t_w_pull_m:'คัดลอกน้ำหนักปัจจุบันไปยังตัวแก้ไข',
+      t_w_push:'ใช้น้ำหนักแล้ว',     t_w_push_m:'อัปเดตโมเดลด้วยน้ำหนักที่แก้ไข',
+      t_w_err:'ข้อผิดพลาดน้ำหนัก',  t_log_clear:'ล้างล็อกแล้ว',
+    }
+  };
+
+  let _lang = 'en';
+
+  function tr(key, vars) {
+    let s = (TRANSLATIONS[_lang] || TRANSLATIONS.en)[key] || key;
+    if (vars) Object.entries(vars).forEach(([k, v]) => { s = s.replaceAll('{{' + k + '}}', v); });
+    return s;
+  }
+
+  function setLanguage(lang) {
+    if (!TRANSLATIONS[lang]) return;
+    _lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const v = TRANSLATIONS[lang][el.dataset.i18n];
+      if (v !== undefined) el.textContent = v;
+    });
+    // Handle placeholder translations
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const v = TRANSLATIONS[lang][el.dataset.i18nPlaceholder];
+      if (v !== undefined) el.placeholder = v;
+    });
+    document.querySelectorAll('.lang-btn').forEach(b =>
+      b.classList.toggle('active', b.dataset.lang === lang)
+    );
+    // Sync dynamic status text that may already be rendered
+    const mStatus = document.getElementById('mStatus');
+    if (mStatus) {
+      const cur = mStatus.textContent.trim();
+      if      (cur === 'Idle'     || cur === 'รอดำเนินการ')       mStatus.textContent = tr('status_idle');
+      else if (cur === 'Training' || cur === 'กำลังฝึกโมเดล')     mStatus.textContent = tr('status_training');
+      else if (cur === 'Done'     || cur === 'เสร็จสิ้น')          mStatus.textContent = tr('status_done');
+    }
+    const gSpan = document.querySelector('#globalStatus span');
+    if (gSpan) {
+      const cur = gSpan.textContent.trim();
+      if      (cur === 'Ready'    || cur === 'พร้อมใช้งาน')        gSpan.textContent = tr('status_ready');
+      else if (cur === 'Training' || cur === 'กำลังฝึกโมเดล')     gSpan.textContent = tr('status_training');
+      else if (cur === 'Trained'  || cur === 'ฝึกแล้ว')            gSpan.textContent = tr('status_trained');
+    }
+    try { localStorage.setItem('nn_lang', lang); } catch (_) {}
+  }
+
+  document.querySelectorAll('.lang-btn').forEach(b =>
+    b.addEventListener('click', () => setLanguage(b.dataset.lang))
+  );
+
+  // Restore saved language on load
+  (function () {
+    let s = 'en';
+    try { s = localStorage.getItem('nn_lang') || 'en'; } catch (_) {}
+    setLanguage(s);
+  })();
+
+
+  /* ── 2. TOAST ENGINE ──────────────────────────────────── */
+  const _TOAST_ICONS = {
+    success: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
+    error:   `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
+    info:    `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+    warning: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  };
+
+  function showToast({ type = 'info', title = '', msg = '', duration = 4000 } = {}) {
+    const container = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    el.className = 'toast toast-' + type;
+    el.innerHTML =
+      `<div class="toast-icon">${_TOAST_ICONS[type] || _TOAST_ICONS.info}</div>` +
+      `<div class="toast-body">` +
+        (title ? `<div class="toast-title">${title}</div>` : '') +
+        (msg   ? `<div class="toast-msg">${msg}</div>`   : '') +
+      `</div>` +
+      `<div class="toast-close"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>` +
+      (duration > 0 ? `<div class="toast-progress" style="animation-duration:${duration}ms"></div>` : '');
+
+    const dismiss = () => {
+      el.classList.add('hiding');
+      setTimeout(() => el.remove(), 240);
+    };
+    el.querySelector('.toast-close').addEventListener('click', e => { e.stopPropagation(); dismiss(); });
+    el.addEventListener('click', dismiss);
+    container.appendChild(el);
+    if (duration > 0) setTimeout(dismiss, duration);
+  }
+
+
+  /* ── 3. COLLAPSIBLES ──────────────────────────────────── */
+  function initCollapse(triggerId, bodyId, arrowId) {
+    const trigger = document.getElementById(triggerId);
+    const body    = document.getElementById(bodyId);
+    const arrow   = document.getElementById(arrowId);
+    if (!trigger || !body) return;
+    trigger.addEventListener('click', () => {
+      const isOpen = body.style.display !== 'none';
+      body.style.display = isOpen ? 'none' : 'block';
+      if (arrow) arrow.style.transform = isOpen ? '' : 'rotate(180deg)';
+    });
+  }
+  initCollapse('advancedToggle', 'advancedBody', 'advancedArrow');
+  initCollapse('theoryToggle',   'theoryBody',   'theoryArrow');
+  initCollapse('weightToggle',   'weightBody',   'weightArrow');
+
+
+  /* ── 4. UPLOAD / DRAG-DROP ────────────────────────────── */
+  const uploadZone = document.getElementById('uploadZone');
+  const fileInput  = document.getElementById('fileInput');
+
+  // Drag-drop only — the <input> inside handles native click
+  uploadZone.addEventListener('dragover', e => {
+    e.preventDefault();
+    uploadZone.classList.add('drag-over');
+  });
+  uploadZone.addEventListener('dragleave', () => {
+    uploadZone.classList.remove('drag-over');
+  });
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadZone.classList.remove('drag-over');
+    if (e.dataTransfer.files.length) {
+      const dt = new DataTransfer();
+      dt.items.add(e.dataTransfer.files[0]);
+      fileInput.files = dt.files;
+      fileInput.dispatchEvent(new Event('change'));
+    }
+  });
+
+  // After app.js has processed the file, read the populated meta fields
+  fileInput.addEventListener('change', () => {
+    setTimeout(() => {
+      updateArch();
+      const task = document.getElementById('task').value;
+      document.getElementById('metaTask').textContent = task === 'binary' ? 'Class.' : 'Reg.';
+
+      const rows = document.getElementById('metaRows').textContent;
+      const feat = document.getElementById('metaNIn').textContent;
+      if (rows && rows !== '—') {
+        // Show preview content, hide empty state
+        const pe = document.getElementById('previewEmpty');
+        const pc = document.getElementById('previewContent');
+        if (pe) pe.style.display = 'none';
+        if (pc) pc.style.display = '';
+        showToast({
+          type: 'success',
+          title: tr('t_csv_ok'),
+          msg:   tr('t_csv_ok_m', { rows, feat }),
+          duration: 4000
+        });
+      }
+    }, 350);
+  });
+
+  document.getElementById('task').addEventListener('change', e => {
+    document.getElementById('metaTask').textContent =
+      e.target.value === 'binary' ? 'Class.' : 'Reg.';
+  });
+
+
+  /* ── 5. ARCHITECTURE VIZ ──────────────────────────────── */
+  function updateArch() {
+    const nIn    = parseInt(document.getElementById('metaNIn').textContent) || 3;
+    const hidden = parseInt(document.getElementById('hidden').value)        || 8;
+    const maxShow = 6;
+
+    function renderNodes(el, count, cls) {
+      el.innerHTML = '';
+      const show = Math.min(count, maxShow);
+      for (let i = 0; i < show; i++) {
+        const n = document.createElement('div');
+        n.className = 'arch-node ' + (cls || '');
+        el.appendChild(n);
+      }
+      if (count > maxShow) {
+        const m = document.createElement('div');
+        m.className = 'arch-more';
+        m.textContent = '+' + (count - maxShow);
+        el.appendChild(m);
+      }
+    }
+
+    renderNodes(document.getElementById('archInput'),  nIn,    '');
+    renderNodes(document.getElementById('archHidden'), hidden, 'hidden');
+  }
+
+  document.getElementById('hidden').addEventListener('input', updateArch);
+  updateArch();
+
+
+  /* ── 6. RIBBON NAVIGATION ─────────────────────────────── */
+  document.querySelectorAll('.ribbon-step').forEach(step => {
+    step.addEventListener('click', () => {
+      // Update active state
+      document.querySelectorAll('.ribbon-step').forEach(s => s.classList.remove('active'));
+      step.classList.add('active');
+
+      // Scroll to target section
+      const targetId = step.dataset.target;
+      const target   = document.getElementById(targetId);
+      if (target) {
+        // Account for sticky nav + ribbon height
+        const navH    = document.querySelector('.nav').offsetHeight || 60;
+        const ribbonH = document.querySelector('.step-ribbon').offsetHeight || 56;
+        const offset  = navH + ribbonH + 8;
+        const top     = target.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    });
+  });
+
+
+  /* ── 7. BUTTON TOAST HOOKS ────────────────────────────── */
+
+  // Build Model
+  document.getElementById('btnBuild').addEventListener('click', () => {
+    setTimeout(() => {
+      if (document.getElementById('metaRows').textContent === '—') return;
+      showToast({
+        type: 'success',
+        title: tr('t_model_ok'),
+        msg: tr('t_model_ok_m', {
+          n:   document.getElementById('metaNIn').textContent,
+          h:   document.getElementById('hidden').value,
+          act: document.getElementById('activation').value,
+          lr:  document.getElementById('lr').value,
+        }),
+        duration: 4000
+      });
+    }, 120);
+  });
+
+  // Run Training — start toast; done toast fires from log observer
+  document.getElementById('btnTrain').addEventListener('click', () => {
+    setTimeout(() => {
+      if (document.getElementById('metaRows').textContent === '—') return;
+      showToast({
+        type: 'info',
+        title: tr('t_train_start'),
+        msg:   tr('t_train_start_m', { epochs: document.getElementById('epochs').value }),
+        duration: 3000
+      });
+    }, 80);
+  });
+
+  // Clear Log
+  document.getElementById('btnResetLog').addEventListener('click', () => {
+    showToast({ type: 'info', title: tr('t_log_clear'), duration: 2000 });
+  });
+
+  // ── Weight panel helpers ─────────────────────────────────
+  // Parse the raw weightsText (produced by app.js dumpWeights) into 4 panels
+  function splitWeightsToPanel(raw) {
+    const lines = raw.split('\n').map(s => s.trim()).filter(Boolean);
+    const sections = { W1: [], b1: [], W2: [], b2: [] };
+    let cur = null;
+    for (const l of lines) {
+      const hdr = l.match(/^(W1|b1|W2|b2):$/i);
+      if (hdr) { cur = hdr[1]; continue; }
+      if (cur) sections[cur].push(l);
+    }
+    document.getElementById('wW1').value = sections.W1.join('\n');
+    document.getElementById('wb1').value = sections.b1.join('\n');
+    document.getElementById('wW2').value = sections.W2.join('\n');
+    document.getElementById('wb2').value = sections.b2.join('\n');
+  }
+
+  // Compose the 4 panels back into the single-textarea format app.js expects
+  function composePanelsToWeightsText() {
+    const W1 = document.getElementById('wW1').value.trim();
+    const b1 = document.getElementById('wb1').value.trim();
+    const W2 = document.getElementById('wW2').value.trim();
+    const b2 = document.getElementById('wb2').value.trim();
+    if (!W1 && !b1 && !W2 && !b2) return '';
+    return ['W1:', W1, 'b1:', b1, 'W2:', W2, 'b2:', b2].join('\n');
+  }
+
+  // Pull Weights — app.js fires dumpWeights → fills weightsText → we split to panels
+  document.getElementById('btnDumpWeights').addEventListener('click', () => {
+    setTimeout(() => {
+      const w = document.getElementById('weightsText').value;
+      if (w && w.length > 5) {
+        splitWeightsToPanel(w);
+        showToast({ type: 'success', title: tr('t_w_pull'), msg: tr('t_w_pull_m'), duration: 3000 });
+      } else {
+        showToast({ type: 'warning', title: tr('t_w_err'), msg: 'Build a model first.', duration: 4000 });
+      }
+    }, 120);
+  });
+
+  // Push Weights — compose panels → write to weightsText → app.js applyWeightsFromText reads it
+  document.getElementById('btnApplyWeights').addEventListener('click', () => {
+    // Compose BEFORE app.js runs (synchronous path)
+    const composed = composePanelsToWeightsText();
+    if (composed) document.getElementById('weightsText').value = composed;
+    setTimeout(() => {
+      const last = (document.getElementById('log').textContent.trim().split('\n').pop() || '');
+      if (last.startsWith('Error:')) {
+        showToast({ type: 'error',   title: tr('t_w_err'),  msg: last.replace('Error:', '').trim(), duration: 5000 });
+      } else {
+        showToast({ type: 'success', title: tr('t_w_push'), msg: tr('t_w_push_m'), duration: 3000 });
+      }
+    }, 120);
+  });
+
+  // Run Inference
+  document.getElementById('btnPredict').addEventListener('click', () => {
+    setTimeout(() => {
+      const last = (document.getElementById('log').textContent.trim().split('\n').pop() || '');
+      if (last.startsWith('Predict:')) {
+        const yhat = last.match(/yhat=([\d.]+)/)?.[1];
+        showToast({
+          type: 'success', title: tr('t_predict_ok'),
+          msg: yhat ? tr('t_predict_ok_m', { yhat: parseFloat(yhat).toFixed(4) }) : '',
+          duration: 4000
+        });
+      } else if (/Prediction error:|Build a model|Expected|All input|Enter input/.test(last)) {
+        showToast({ type: 'error', title: tr('t_predict_err'), msg: last, duration: 5000 });
+      }
+    }, 160);
+  });
+
+
+  /* ── 8. TRAINING METRICS + LOG OBSERVER ──────────────── */
+  const logEl = document.getElementById('log');
+  let _trainDoneFired = false;
+
+  new MutationObserver(() => {
+    const lines = logEl.textContent.trim().split('\n');
+    const last  = lines[lines.length - 1] || '';
+
+    // Epoch progress
+    const m = last.match(/Epoch (\d+)\/(\d+)\s*\|\s*loss=([\d.]+)(?:\s*\|\s*acc=([\d.]+))?/);
+    if (m) {
+      _trainDoneFired = false;
+      const [, ep, tot, lossStr, accStr] = m;
+      document.getElementById('mEpoch').textContent = ep + '/' + tot;
+      document.getElementById('mLoss').textContent  = parseFloat(lossStr).toFixed(5);
+      document.getElementById('mAcc').textContent   = accStr ? (parseFloat(accStr) * 100).toFixed(1) + '%' : '—';
+      document.getElementById('mStatus').textContent = tr('status_training');
+      document.getElementById('mStatus').className   = 'metric-val metric-status-val training';
+
+      const pct = Math.round((parseInt(ep) / parseInt(tot)) * 100);
+      document.getElementById('progressBar').style.width  = pct + '%';
+      document.getElementById('progressPct').textContent  = pct + '%';
+
+      document.getElementById('globalStatus').querySelector('span').textContent = tr('status_training');
+      document.getElementById('globalStatus').className = 'status-badge training';
+      document.querySelector('.live-dot').style.background = 'var(--accent)';
+    }
+
+    // Training complete
+    if (last.includes('Training complete') && !_trainDoneFired) {
+      _trainDoneFired = true;
+      document.getElementById('mStatus').textContent = tr('status_done');
+      document.getElementById('mStatus').className   = 'metric-val metric-status-val done';
+      document.getElementById('progressBar').style.width = '100%';
+      document.getElementById('progressPct').textContent = '100%';
+      document.getElementById('globalStatus').querySelector('span').textContent = tr('status_trained');
+      document.getElementById('globalStatus').className = 'status-badge done';
+      document.querySelector('.live-dot').style.background = 'var(--green)';
+
+      const lastEp  = [...lines].reverse().find(l => l.includes('loss=')) || '';
+      const finalLoss = lastEp.match(/loss=([\d.]+)/)?.[1] || '—';
+      showToast({
+        type: 'success', title: tr('t_train_done'),
+        msg:  tr('t_train_done_m', { loss: finalLoss }),
+        duration: 5000
+      });
+    }
+
+    // CSV parse errors from app.js
+    if (last.startsWith('CSV Error:')) {
+      showToast({
+        type: 'error', title: tr('t_csv_err'),
+        msg:  last.replace('CSV Error:', '').trim(),
+        duration: 6000
+      });
+    }
+  }).observe(logEl, { childList: true, characterData: true, subtree: true });
+
+
+  /* ── 9. nInLabel SYNC ─────────────────────────────────── */
+  new MutationObserver(() => {
+    document.getElementById('nInLabel').textContent =
+      document.getElementById('metaNIn').textContent;
+  }).observe(document.getElementById('metaNIn'),
+    { childList: true, characterData: true, subtree: true });
+
+
+  /* ── 10. PREDICTION RESULT OBSERVER ──────────────────── */
+  const resultEl = document.getElementById('result');
+  if (resultEl) {
+    resultEl.style.display = 'none';
+    new MutationObserver(() => {
+      const b = resultEl.querySelector('b');
+      if (!b) return;
+      const txt = b.textContent.trim();
+      if (!txt || txt === '-') return;
+
+      document.getElementById('resultEmpty').style.display  = 'none';
+      document.getElementById('resultOutput').style.display = '';
+
+      const clsMatch = txt.match(/([\d.]+)\s*→\s*class\s*(\d)/);
+      if (clsMatch) {
+        document.getElementById('resultValue').textContent      = clsMatch[2];
+        document.getElementById('resultConfidence').textContent = tr('result_prob') + ': ' + (parseFloat(clsMatch[1]) * 100).toFixed(2) + '%';
+        document.getElementById('resultBadge').textContent      = tr('result_binary_badge');
+        document.getElementById('resultBadge').className        = 'result-badge badge-class';
+      } else {
+        document.getElementById('resultValue').textContent      = txt;
+        document.getElementById('resultConfidence').textContent = tr('result_reg_conf');
+        document.getElementById('resultBadge').textContent      = tr('result_reg_badge');
+        document.getElementById('resultBadge').className        = 'result-badge badge-reg';
+      }
+
+      document.getElementById('resultCard').classList.add('has-result');
+    }).observe(resultEl, { childList: true, subtree: true });
+  }
+
+  </script>
+</body>
+</html>
